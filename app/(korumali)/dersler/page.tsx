@@ -1,50 +1,27 @@
 import Link from 'next/link';
 import { dersAc, derseKaydol } from '@/app/eylemler';
+import { Acilir } from '@/bilesenler/Acilir';
+import { DersKarti } from '@/bilesenler/DersKarti';
 import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { OgretmenSecimi } from '@/bilesenler/OgretmenSecimi';
-import { ProgramPanosu } from '@/bilesenler/ProgramPanosu';
 import { oturumGerekli } from '@/lib/oturum';
-import { DERS_SUTUNLARI, adSoyad, dersRengi, type Ders } from '@/lib/tipler';
+import { dersOzetleri } from '@/lib/ozet';
 
 export default async function DerslerSayfasi() {
-  const { supabase, kullanici } = await oturumGerekli();
-  const { data, error } = await supabase
-    .from('dersler')
-    .select(DERS_SUTUNLARI)
-    .order('id')
-    .overrideTypes<Ders[], { merge: false }>();
-  if (error) throw new Error(error.message);
+  const { kullanici } = await oturumGerekli();
+  const dersler = await dersOzetleri();
   const ogrenci = kullanici.rol === 'ogrenci';
 
   return (
     <>
-      <div className="karsilama">
+      <div className="sayfa-basligi">
         <h1>Dersler</h1>
-        <ProgramPanosu dersler={data.map((ders) => ({ ad: ders.ad, renk: dersRengi(ders.id) }))} />
+        <p>Bu dönem {dersler.length} ders açık.</p>
       </div>
-      {data.length === 0 ? (
-        <p>Henüz ders yok.</p>
-      ) : (
-        <ul className="ders-izgara">
-          {data.map((ders) => (
-            <li key={ders.id} className={`ders-karti renk-${dersRengi(ders.id)}`}>
-              <h2><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></h2>
-              <p>{adSoyad(ders.ogretmen)}</p>
-              {ders.aciklama && <p className="metin">{ders.aciklama}</p>}
-              {ogrenci && (
-                <IslemFormu eylem={derseKaydol} dugme="Derse kaydol">
-                  <input type="hidden" name="ders_id" value={ders.id} />
-                </IslemFormu>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
 
       {!ogrenci && (
-        <section>
-          <h2>Ders aç</h2>
-          <IslemFormu eylem={dersAc} dugme="Ders aç" temizle>
+        <Acilir baslik="Ders aç">
+          <IslemFormu eylem={dersAc} dugme="Dersi aç" temizle>
             <label>
               Ders adı
               <input name="ad" required />
@@ -55,7 +32,35 @@ export default async function DerslerSayfasi() {
             </label>
             {kullanici.rol === 'yonetici' && <OgretmenSecimi />}
           </IslemFormu>
-        </section>
+        </Acilir>
+      )}
+
+      {dersler.length === 0 ? (
+        <p>Henüz ders yok.</p>
+      ) : (
+        <ul className="ders-izgara">
+          {dersler.map((ders) => {
+            const kayitli = ogrenci && ders.ogrenciler.includes(kullanici.id);
+            const veriyor = ders.ogretmen_id === kullanici.id;
+            return (
+              <DersKarti
+                key={ders.id}
+                ders={ders}
+                ayrintili={kayitli || veriyor || kullanici.rol === 'yonetici'}
+                etiket={kayitli ? 'Kayıtlısınız' : veriyor ? 'Sizin dersiniz' : undefined}
+              >
+                {ogrenci && (
+                  <div className={kayitli ? 'ders-karti-dugmeler' : undefined}>
+                    {kayitli && <Link className="dugme" href={`/dersler/${ders.id}`}>Derse git</Link>}
+                    <IslemFormu eylem={derseKaydol} dugme="Derse kaydol">
+                      <input type="hidden" name="ders_id" value={ders.id} />
+                    </IslemFormu>
+                  </div>
+                )}
+              </DersKarti>
+            );
+          })}
+        </ul>
       )}
     </>
   );
