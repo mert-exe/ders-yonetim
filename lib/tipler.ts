@@ -41,6 +41,14 @@ export interface Teslim {
   puan: number | null;
 }
 
+export interface Slayt {
+  id: number;
+  hafta: number;
+  baslik: string;
+}
+
+export const SON_HAFTA = 14;
+
 export interface Durum {
   hata?: string;
   tamam?: string;

@@ -518,4 +518,100 @@ create policy "Yönetici bütün dosyaları görür" on storage.objects
     and (select ozel.rolum()) = 'yonetici'
   );
 
+-- =====================================================================
+-- 8. HAFTALIK SLAYTLAR
+--    Öğretmen kendi dersine hafta hafta slayt yükler. Slaytları dersin
+--    kayıtlı öğrencileri, o anda atanmış öğretmeni ve yönetici görür.
+-- =====================================================================
+
+create table public.slaytlar (
+  id         bigint generated always as identity primary key,
+  ders_id    bigint not null,
+  hafta      smallint not null,
+  baslik     text not null,
+  dosya_yolu text not null,
+  constraint slaytlar_hafta_araligi check (hafta between 1 and 14),
+  constraint slaytlar_baslik_dolu check (btrim(baslik) <> ''),
+  constraint slaytlar_dosya_tekil unique (dosya_yolu),
+  -- Dosya, dersin kendi klasöründe olmalıdır.
+  constraint slaytlar_dosya_yolu_gecerli check (starts_with(dosya_yolu, ders_id::text || '/')),
+  constraint slaytlar_ders_fk foreign key (ders_id)
+    references public.dersler (id) on delete restrict
+);
+
+create index slaytlar_ders_idx on public.slaytlar (ders_id, hafta);
+
+-- Dosya yolu <ders id>/<dosya adı> biçimindedir.
+create function ozel.slayt_klasorunun_ogretmeniyim(p_yol text)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.dersler d
+    where d.ogretmen_id = (select auth.uid())
+      and starts_with(p_yol, d.id::text || '/')
+  )
+$$;
+
+create function ozel.slayt_klasorune_kayitliyim(p_yol text)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.kayitlar ky
+    where ky.ogrenci_id = (select auth.uid())
+      and starts_with(p_yol, ky.ders_id::text || '/')
+  )
+$$;
+
+revoke all on function ozel.slayt_klasorunun_ogretmeniyim(text),
+                       ozel.slayt_klasorune_kayitliyim(text) from public;
+grant execute on function ozel.slayt_klasorunun_ogretmeniyim(text),
+                          ozel.slayt_klasorune_kayitliyim(text) to authenticated;
+
+revoke all on public.slaytlar from public, anon, authenticated;
+grant select, insert (ders_id, hafta, baslik, dosya_yolu) on public.slaytlar to authenticated;
+
+alter table public.slaytlar enable row level security;
+
+create policy "Öğrenci kayıtlı olduğu dersin slaytlarını görür" on public.slaytlar
+  for select to authenticated
+  using ((select ozel.rolum()) = 'ogrenci' and ozel.derse_kayitliyim(ders_id));
+
+create policy "Öğretmen kendi derslerinin slaytlarını görür" on public.slaytlar
+  for select to authenticated
+  using ((select ozel.rolum()) = 'ogretmen' and ozel.dersin_ogretmeniyim(ders_id));
+
+create policy "Yönetici bütün slaytları görür" on public.slaytlar
+  for select to authenticated
+  using ((select ozel.rolum()) = 'yonetici');
+
+create policy "Öğretmen kendi dersine slayt ekler" on public.slaytlar
+  for insert to authenticated
+  with check ((select ozel.rolum()) = 'ogretmen' and ozel.dersin_ogretmeniyim(ders_id));
+
+insert into storage.buckets (id, name, public)
+values ('ders-slaytlari', 'ders-slaytlari', false)
+on conflict (id) do update set public = false;
+
+create policy "Öğretmen kendi dersine slayt yükler" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'ders-slaytlari'
+    and (select ozel.rolum()) = 'ogretmen'
+    and ozel.slayt_klasorunun_ogretmeniyim(name)
+  );
+
+create policy "Slayt dosyalarını dersin üyeleri görür" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'ders-slaytlari'
+    and case (select ozel.rolum())
+      when 'ogrenci'  then ozel.slayt_klasorune_kayitliyim(name)
+      when 'ogretmen' then ozel.slayt_klasorunun_ogretmeniyim(name)
+      when 'yonetici' then true
+      else false
+    end
+  );
+
 commit;

@@ -2,18 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { guvenliAd } from '@/lib/dosyaAdi';
 import { tarayiciIstemcisi } from '@/lib/supabase/tarayici';
 
 const IKINCI_TESLIM = 'Teslim reddedildi: Bu ödeve zaten teslim yaptınız.';
-
-// Storage yalnızca sınırlı karakterlere izin verdiği için dosya adını sadeleştirir.
-function guvenliAd(ad: string) {
-  return ad
-    .replace(/ı/g, 'i')
-    .normalize('NFD')
-    .replace(/[^a-zA-Z0-9._-]+/g, (parca) => (/^\p{M}+$/u.test(parca) ? '' : '_'))
-    .slice(-100);
-}
 
 export function TeslimFormu({ odevId, ogrenciId }: { odevId: number; ogrenciId: string }) {
   const router = useRouter();
