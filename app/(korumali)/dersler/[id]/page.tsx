@@ -4,6 +4,7 @@ import {
 } from '@/app/eylemler';
 import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { OgretmenSecimi } from '@/bilesenler/OgretmenSecimi';
+import { Slaytlar } from '@/bilesenler/Slaytlar';
 import { TeslimFormu } from '@/bilesenler/TeslimFormu';
 import { TeslimIcerigi } from '@/bilesenler/TeslimIcerigi';
 import { oturumGerekli } from '@/lib/oturum';
@@ -71,28 +72,31 @@ async function OgrenciBolumu({ dersId, ogrenciId }: { dersId: number; ogrenciId:
   if (error) throw new Error(error.message);
 
   return (
-    <section>
-      <h2>Ödevler</h2>
-      {data.length === 0 && <p>Bu derste ödev yok.</p>}
-      {data.map((odev) => {
-        const teslim = odev.teslimler[0];
-        return (
-          <article key={odev.id}>
-            <OdevBilgisi odev={odev} />
-            {teslim ? (
-              <>
-                <h4>Tesliminiz</h4>
-                <TeslimIcerigi teslim={teslim} />
-                <p>Teslim tarihi: {tarihYaz(teslim.teslim_tarihi)}</p>
-                <p>Puan: {teslim.puan ?? 'Puanlanmadı'}</p>
-              </>
-            ) : (
-              <TeslimFormu odevId={odev.id} ogrenciId={ogrenciId} />
-            )}
-          </article>
-        );
-      })}
-    </section>
+    <>
+      <Slaytlar dersId={dersId} />
+      <section>
+        <h2>Ödevler</h2>
+        {data.length === 0 && <p>Bu derste ödev yok.</p>}
+        {data.map((odev) => {
+          const teslim = odev.teslimler[0];
+          return (
+            <article key={odev.id}>
+              <OdevBilgisi odev={odev} />
+              {teslim ? (
+                <>
+                  <h4>Tesliminiz</h4>
+                  <TeslimIcerigi teslim={teslim} />
+                  <p>Teslim tarihi: {tarihYaz(teslim.teslim_tarihi)}</p>
+                  <p>Puan: {teslim.puan ?? 'Puanlanmadı'}</p>
+                </>
+              ) : (
+                <TeslimFormu odevId={odev.id} ogrenciId={ogrenciId} />
+              )}
+            </article>
+          );
+        })}
+      </section>
+    </>
   );
 }
 
@@ -153,6 +157,8 @@ async function YetkiliBolumu({ ders, yonetici }: { ders: Ders; yonetici: boolean
           </IslemFormu>
         </section>
       )}
+
+      <Slaytlar dersId={ders.id} yukleyebilir={!yonetici} />
 
       <section>
         <h2>Kayıtlı öğrenciler</h2>
