@@ -7,6 +7,7 @@ import type { Rol } from '@/lib/tipler';
 export function Navigasyon({ rol }: { rol: Rol }) {
   const yol = usePathname();
   const baglantilar = [
+    { href: '/panel', ad: 'Ana sayfa' },
     { href: '/dersler', ad: 'Dersler' },
     ...(rol !== 'yonetici' ? [{ href: '/derslerim', ad: 'Derslerim' }] : []),
     ...(rol === 'ogrenci' ? [{ href: '/teslimlerim', ad: 'Teslimlerim' }] : []),
