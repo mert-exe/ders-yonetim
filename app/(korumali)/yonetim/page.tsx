@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import { rolDegistir } from '@/app/eylemler';
+import { KalanSure, PuanHalkasi } from '@/bilesenler/Gostergeler';
 import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { TeslimIcerigi } from '@/bilesenler/TeslimIcerigi';
 import { rolGerekli } from '@/lib/oturum';
 import {
-  ODEV_SUTUNLARI, ROL_ADI, TESLIM_SUTUNLARI, adSoyad, tarihYaz,
+  ODEV_SUTUNLARI, ROL_ADI, TESLIM_SUTUNLARI, adSoyad, basHarfler, dersRengi, tarihYaz,
   type Kisi, type Kullanici, type Odev, type Teslim,
 } from '@/lib/tipler';
 
 type KayitSatiri = { ders_id: number; ogrenci_id: string; ogrenci: Kisi; ders: { ad: string } };
 type OdevSatiri = Odev & { ders: { ad: string } };
-type TeslimSatiri = Teslim & { ogrenci: Kisi; odev: { baslik: string; ders: { ad: string } } };
+type TeslimSatiri = Teslim & { ogrenci: Kisi; odev: { baslik: string; ders: { id: number; ad: string } } };
 
 export default async function YonetimSayfasi() {
   const { supabase } = await rolGerekli('yonetici');
@@ -27,7 +28,7 @@ export default async function YonetimSayfasi() {
       .order('id')
       .overrideTypes<OdevSatiri[], { merge: false }>(),
     supabase.from('teslimler')
-      .select(`${TESLIM_SUTUNLARI}, ogrenci:kullanicilar!teslimler_ogrenci_fk(ad, soyad), odev:odevler!teslimler_odev_fk(baslik, ders:dersler!odevler_ders_fk(ad))`)
+      .select(`${TESLIM_SUTUNLARI}, ogrenci:kullanicilar!teslimler_ogrenci_fk(ad, soyad), odev:odevler!teslimler_odev_fk(baslik, ders:dersler!odevler_ders_fk(id, ad))`)
       .order('id')
       .overrideTypes<TeslimSatiri[], { merge: false }>(),
   ]);
@@ -37,16 +38,27 @@ export default async function YonetimSayfasi() {
 
   return (
     <>
-      <h1>Yönetim</h1>
+      <div className="sayfa-basligi">
+        <h1>Yönetim</h1>
+      </div>
+      <nav className="bolumler" aria-label="Yönetim bölümleri">
+        <a href="#kullanicilar">Kullanıcılar ({kullanicilar.data!.length})</a>
+        <a href="#kayitlar">Ders kayıtları ({kayitlar.data!.length})</a>
+        <a href="#odevler">Ödevler ({odevler.data!.length})</a>
+        <a href="#teslimler">Teslimler ({teslimler.data!.length})</a>
+      </nav>
 
-      <section>
+      <section id="kullanicilar">
         <h2>Kullanıcılar</h2>
         <table>
           <thead><tr><th>Ad soyad</th><th>Rol</th><th>Rolü değiştir</th></tr></thead>
           <tbody>
             {kullanicilar.data!.map((k) => (
               <tr key={k.id}>
-                <td>{adSoyad(k)}</td>
+                <td>
+                  <span className={`kisi-isareti rol-${k.rol}`} aria-hidden="true">{basHarfler(k)}</span>
+                  {adSoyad(k)}
+                </td>
                 <td>{ROL_ADI[k.rol]}</td>
                 <td>
                   <IslemFormu eylem={rolDegistir} dugme="Değiştir" className="satir">
@@ -64,7 +76,7 @@ export default async function YonetimSayfasi() {
         </table>
       </section>
 
-      <section>
+      <section id="kayitlar">
         <h2>Ders kayıtları</h2>
         <p>Öğrenci kaydetmek veya kayıt silmek için dersin sayfasını açın.</p>
         <table>
@@ -72,7 +84,7 @@ export default async function YonetimSayfasi() {
           <tbody>
             {kayitlar.data!.map((k) => (
               <tr key={`${k.ders_id}-${k.ogrenci_id}`}>
-                <td><Link href={`/dersler/${k.ders_id}`}>{k.ders.ad}</Link></td>
+                <td><Link className={`ders-etiketi renk-${dersRengi(k.ders_id)}`} href={`/dersler/${k.ders_id}`}>{k.ders.ad}</Link></td>
                 <td>{adSoyad(k.ogrenci)}</td>
               </tr>
             ))}
@@ -80,24 +92,25 @@ export default async function YonetimSayfasi() {
         </table>
       </section>
 
-      <section>
+      <section id="odevler">
         <h2>Ödevler</h2>
         <table>
-          <thead><tr><th>Ders</th><th>Ödev</th><th>Açıklama</th><th>Son teslim</th></tr></thead>
+          <thead><tr><th>Ders</th><th>Ödev</th><th>Açıklama</th><th>Son teslim</th><th>Durum</th></tr></thead>
           <tbody>
             {odevler.data!.map((o) => (
               <tr key={o.id}>
-                <td>{o.ders.ad}</td>
+                <td><span className={`ders-etiketi renk-${dersRengi(o.ders_id)}`}>{o.ders.ad}</span></td>
                 <td>{o.baslik}</td>
                 <td className="metin">{o.aciklama}</td>
                 <td>{tarihYaz(o.son_teslim)}</td>
+                <td><KalanSure tarih={o.son_teslim} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
 
-      <section>
+      <section id="teslimler">
         <h2>Teslimler</h2>
         <table>
           <thead>
@@ -106,12 +119,12 @@ export default async function YonetimSayfasi() {
           <tbody>
             {teslimler.data!.map((t) => (
               <tr key={t.id}>
-                <td>{t.odev.ders.ad}</td>
+                <td><span className={`ders-etiketi renk-${dersRengi(t.odev.ders.id)}`}>{t.odev.ders.ad}</span></td>
                 <td>{t.odev.baslik}</td>
                 <td>{adSoyad(t.ogrenci)}</td>
                 <td><TeslimIcerigi teslim={t} /></td>
                 <td>{tarihYaz(t.teslim_tarihi)}</td>
-                <td>{t.puan ?? 'Puanlanmadı'}</td>
+                <td><PuanHalkasi puan={t.puan} /></td>
               </tr>
             ))}
           </tbody>

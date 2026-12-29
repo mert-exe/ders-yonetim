@@ -68,6 +68,17 @@ export function adSoyad(kisi: Kisi | null | undefined) {
   return kisi ? `${kisi.ad} ${kisi.soyad}` : '-';
 }
 
+// Bugünden son tarihe kalan takvim günü (Türkiye saatiyle).
+export function kalanGun(tarih: string) {
+  const gun = (d: Date) =>
+    Date.parse(d.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' })) / 86_400_000;
+  return gun(new Date(tarih)) - gun(new Date());
+}
+
+export function basHarfler(kisi: Kisi) {
+  return (kisi.ad.charAt(0) + kisi.soyad.charAt(0)).toLocaleUpperCase('tr');
+}
+
 export function tarihYaz(tarih: string) {
   return new Date(tarih).toLocaleString('tr-TR', {
     dateStyle: 'medium',

@@ -54,7 +54,7 @@ export async function hesapAc(_: Durum, form: FormData): Promise<Durum> {
   if (!data.session) {
     return { tamam: 'Hesabınız açıldı. E-postanıza gelen bağlantıyla adresinizi doğrulayıp giriş yapın.' };
   }
-  redirect('/dersler');
+  redirect('/panel');
 }
 
 export async function girisYap(_: Durum, form: FormData): Promise<Durum> {
@@ -68,7 +68,7 @@ export async function girisYap(_: Durum, form: FormData): Promise<Durum> {
     if (error.code === 'invalid_credentials') return { hata: 'E-posta adresi veya şifre hatalı.' };
     return { hata: 'Giriş yapılamadı. Lütfen tekrar deneyin.' };
   }
-  redirect('/dersler');
+  redirect('/panel');
 }
 
 export async function cikisYap() {
