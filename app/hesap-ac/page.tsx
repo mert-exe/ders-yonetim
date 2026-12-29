@@ -6,7 +6,7 @@ import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { oturumdakiKullanici } from '@/lib/oturum';
 
 export default async function HesapAcSayfasi() {
-  if (await oturumdakiKullanici()) redirect('/dersler');
+  if (await oturumdakiKullanici()) redirect('/panel');
   return (
     <GirisDuzeni>
       <h1>Hesap aç</h1>
