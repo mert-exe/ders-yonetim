@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { dersAc, derseKaydol } from '@/app/eylemler';
 import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { OgretmenSecimi } from '@/bilesenler/OgretmenSecimi';
+import { ProgramPanosu } from '@/bilesenler/ProgramPanosu';
 import { oturumGerekli } from '@/lib/oturum';
-import { DERS_SUTUNLARI, adSoyad, type Ders } from '@/lib/tipler';
+import { DERS_SUTUNLARI, adSoyad, dersRengi, type Ders } from '@/lib/tipler';
 
 export default async function DerslerSayfasi() {
   const { supabase, kullanici } = await oturumGerekli();
@@ -17,36 +18,27 @@ export default async function DerslerSayfasi() {
 
   return (
     <>
-      <h1>Dersler</h1>
+      <div className="karsilama">
+        <h1>Dersler</h1>
+        <ProgramPanosu dersler={data.map((ders) => ({ ad: ders.ad, renk: dersRengi(ders.id) }))} />
+      </div>
       {data.length === 0 ? (
         <p>Henüz ders yok.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Ders</th>
-              <th>Açıklama</th>
-              <th>Öğretmen</th>
-              {ogrenci && <th>Kayıt</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((ders) => (
-              <tr key={ders.id}>
-                <td><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></td>
-                <td className="metin">{ders.aciklama}</td>
-                <td>{adSoyad(ders.ogretmen)}</td>
-                {ogrenci && (
-                  <td>
-                    <IslemFormu eylem={derseKaydol} dugme="Derse kaydol">
-                      <input type="hidden" name="ders_id" value={ders.id} />
-                    </IslemFormu>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="ders-izgara">
+          {data.map((ders) => (
+            <li key={ders.id} className={`ders-karti renk-${dersRengi(ders.id)}`}>
+              <h2><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></h2>
+              <p>{adSoyad(ders.ogretmen)}</p>
+              {ders.aciklama && <p className="metin">{ders.aciklama}</p>}
+              {ogrenci && (
+                <IslemFormu eylem={derseKaydol} dugme="Derse kaydol">
+                  <input type="hidden" name="ders_id" value={ders.id} />
+                </IslemFormu>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
 
       {!ogrenci && (
