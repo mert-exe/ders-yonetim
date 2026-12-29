@@ -110,6 +110,13 @@ section { margin-top: 44px; }
 .ders-basligi { padding: 28px 24px 20px; }
 .ders-basligi h1 { margin-bottom: 12px; }
 
+/* ---- Haftalık slaytlar ---- */
+.haftalar { list-style: none; margin: 0 0 24px; padding: 0; }
+.haftalar > li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px; margin-bottom: 4px; }
+.hafta-no { display: flex; align-items: center; padding: 12px 14px; margin: 0; font: 700 18px/1.1 var(--baslik); }
+.hafta-slaytlari { display: flex; flex-direction: column; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 12px 16px; background: #fff; }
+.hafta-slaytlari a { font-weight: 600; }
+
 /* ---- Tablolar ve listeler ---- */
 article { background: #fff; border-left: 6px solid var(--tahta); padding: 4px 20px 20px; margin-bottom: 16px; }
 table { width: 100%; border-collapse: collapse; background: #fff; }
@@ -156,6 +163,8 @@ header :focus-visible, .karsilama :focus-visible, .giris-pano :focus-visible { o
   .karsilama { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 16px; }
   .pano-kisa .pano-izgara { height: 132px; }
   .pano-kisa .pano-kart { padding: 4px 5px; font-size: 12px; }
+  .haftalar > li { grid-template-columns: 88px minmax(0, 1fr); }
+  .hafta-no { padding: 10px; font-size: 16px; }
   table { display: block; overflow-x: auto; }
   th, td { min-width: 110px; }
 }
