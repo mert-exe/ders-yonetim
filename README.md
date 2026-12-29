@@ -2,7 +2,7 @@
 
 WEB 203 Veritabanı Yönetim Sistemleri final projesi. Next.js ve Supabase ile geliştirilmiştir.
 
-- `supabase/sema.sql`: tablolar, kısıtlar, tetikleyiciler, RLS politikaları ve Storage bucket'ı
+- `supabase/sema.sql`: tablolar, kısıtlar, tetikleyiciler, RLS politikaları ve Storage bucket'ları
 - `app/`, `bilesenler/`, `lib/`, `proxy.ts`: arayüz ve oturum yönetimi
 
 ## Kurulum
