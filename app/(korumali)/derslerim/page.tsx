@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { rolGerekli } from '@/lib/oturum';
-import { DERS_SUTUNLARI, adSoyad, type Ders } from '@/lib/tipler';
+import { DERS_SUTUNLARI, adSoyad, dersRengi, type Ders } from '@/lib/tipler';
 
 // Öğrencinin kayıtlı olduğu veya öğretmenin verdiği dersler.
 export default async function DerslerimSayfasi() {
@@ -34,20 +34,15 @@ export default async function DerslerimSayfasi() {
       {dersler.length === 0 ? (
         <p>{ogrenci ? 'Kayıtlı olduğunuz ders yok.' : 'Verdiğiniz ders yok.'}</p>
       ) : (
-        <table>
-          <thead>
-            <tr><th>Ders</th><th>Açıklama</th><th>Öğretmen</th></tr>
-          </thead>
-          <tbody>
-            {dersler.map((ders) => (
-              <tr key={ders.id}>
-                <td><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></td>
-                <td className="metin">{ders.aciklama}</td>
-                <td>{adSoyad(ders.ogretmen)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="ders-izgara">
+          {dersler.map((ders) => (
+            <li key={ders.id} className={`ders-karti renk-${dersRengi(ders.id)}`}>
+              <h2><Link href={`/dersler/${ders.id}`}>{ders.ad}</Link></h2>
+              <p>{adSoyad(ders.ogretmen)}</p>
+              {ders.aciklama && <p className="metin">{ders.aciklama}</p>}
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );
