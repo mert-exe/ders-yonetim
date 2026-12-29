@@ -51,6 +51,11 @@ export const DERS_SUTUNLARI =
 export const ODEV_SUTUNLARI = 'id, ders_id, baslik, aciklama, son_teslim';
 export const TESLIM_SUTUNLARI = 'id, odev_id, icerik, dosya_yolu, teslim_tarihi, puan';
 
+// Dersin arayüzdeki rengi (0-4); her sayfada aynı kalır.
+export function dersRengi(dersId: number) {
+  return dersId % 5;
+}
+
 export function adSoyad(kisi: Kisi | null | undefined) {
   return kisi ? `${kisi.ad} ${kisi.soyad}` : '-';
 }

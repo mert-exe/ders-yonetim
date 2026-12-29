@@ -8,7 +8,7 @@ import { TeslimFormu } from '@/bilesenler/TeslimFormu';
 import { TeslimIcerigi } from '@/bilesenler/TeslimIcerigi';
 import { oturumGerekli } from '@/lib/oturum';
 import {
-  DERS_SUTUNLARI, ODEV_SUTUNLARI, TESLIM_SUTUNLARI, adSoyad, tarihYaz,
+  DERS_SUTUNLARI, ODEV_SUTUNLARI, TESLIM_SUTUNLARI, adSoyad, dersRengi, tarihYaz,
   type Ders, type Kisi, type Kullanici, type Odev, type Teslim,
 } from '@/lib/tipler';
 
@@ -25,11 +25,11 @@ export default async function DersSayfasi({ params }: { params: Promise<{ id: st
   if (!ders) notFound();
 
   const baslik = (
-    <>
+    <div className={`ders-basligi renk-${dersRengi(ders.id)}`}>
       <h1>{ders.ad}</h1>
       <p>Öğretmen: {adSoyad(ders.ogretmen)}</p>
       <p className="metin">{ders.aciklama}</p>
-    </>
+    </div>
   );
 
   if (kullanici.rol === 'ogrenci') {
@@ -157,7 +157,7 @@ async function YetkiliBolumu({ ders, yonetici }: { ders: Ders; yonetici: boolean
       <section>
         <h2>Kayıtlı öğrenciler</h2>
         {kayitliOgrenciler.length === 0 && <p>Bu derse kayıtlı öğrenci yok.</p>}
-        <ul>
+        <ul className="ogrenci-listesi">
           {kayitliOgrenciler.map((kayit) => (
             <li key={kayit.ogrenci_id}>
               {adSoyad(kayit.ogrenci)}

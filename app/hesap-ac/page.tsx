@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { hesapAc } from '@/app/eylemler';
+import { GirisDuzeni } from '@/bilesenler/GirisDuzeni';
 import { IslemFormu } from '@/bilesenler/IslemFormu';
 import { oturumdakiKullanici } from '@/lib/oturum';
 
 export default async function HesapAcSayfasi() {
   if (await oturumdakiKullanici()) redirect('/dersler');
   return (
-    <main className="dar">
+    <GirisDuzeni>
       <h1>Hesap aç</h1>
       <IslemFormu eylem={hesapAc} dugme="Hesap aç">
         <label>
@@ -28,6 +29,6 @@ export default async function HesapAcSayfasi() {
         </label>
       </IslemFormu>
       <p>Hesabınız var mı? <Link href="/giris">Giriş yapın</Link></p>
-    </main>
+    </GirisDuzeni>
   );
 }
